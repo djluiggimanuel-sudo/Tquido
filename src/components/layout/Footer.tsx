@@ -7,7 +7,6 @@ interface FooterProps {
   onNavigateHome: (sectionId?: string) => void;
   onNavigatePrivacy: () => void;
   onNavigateTerms: () => void;
-  onOpenDemoQR: () => void;
   onOpenMaestro: () => void;
 }
 
@@ -15,7 +14,6 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigateHome,
   onNavigatePrivacy,
   onNavigateTerms,
-  onOpenDemoQR,
   onOpenMaestro,
 }) => {
   const { isDark, toggleTheme } = useTheme();
@@ -92,10 +90,10 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={onOpenDemoQR}
+                  onClick={() => onNavigateHome('colores-pulsera')}
                   className="min-h-[48px] inline-flex items-center hover:text-[#0B6E6B] dark:hover:text-[#7CE3DD] hover:underline underline-offset-4 cursor-pointer"
                 >
-                  Ver ficha de ejemplo
+                  Colores disponibles
                 </button>
               </li>
             </ul>

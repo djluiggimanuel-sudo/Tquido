@@ -6,16 +6,12 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { TquidoLogo } from '../components/ui/TquidoLogo';
 import { useTheme } from '../hooks/useTheme';
 import {
-  loginWithDemoAccount,
   loginWithEmail,
-  loginWithGoogleDemo,
   registerFamilyAccount,
 } from '../services/authService';
 import { User } from '../types/domain';
@@ -89,29 +85,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       onSuccess(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No pudimos crear la cuenta.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleAccess = async () => {
-    setError('');
-    if (mode === 'register' && !consentAccepted) {
-      setError(
-        'Por favor marca primero la casilla de autorización de tratamiento de datos (Ley 1581) antes de continuar con Google.'
-      );
-      return;
-    }
-    setLoading(true);
-    try {
-      const user = await loginWithGoogleDemo({
-        nombre: nombre || 'Familia Google',
-        correo: regEmail || 'familia.google@ejemplo.co',
-        consentAccepted: mode === 'login' ? true : consentAccepted,
-      });
-      onSuccess(user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al ingresar con Google.');
     } finally {
       setLoading(false);
     }
@@ -219,7 +192,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 autoComplete="email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="tu.correo@ejemplo.co"
+                placeholder="tu@correo.com"
                 className={`tq-input ${error ? 'tq-input-error' : ''}`}
               />
             </div>
@@ -275,25 +248,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <Button type="submit" variant="primary" size="lg" fullWidth disabled={loading}>
               {loading ? 'Ingresando...' : 'Ingresar a mi panel'}
             </Button>
-
-            <div className="relative py-2">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#DDF3F1] dark:border-[#DDF3F1]/20" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="bg-white dark:bg-[#0B524F] px-3 text-[#6B7280] dark:text-[#CBEAE7] font-semibold">o también puedes</span>
-              </div>
-            </div>
-
-            <Button type="button" variant="secondary" size="lg" fullWidth onClick={handleGoogleAccess}>
-              <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-              </svg>
-              Continuar con Google
-            </Button>
           </form>
         )}
 
@@ -323,7 +277,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   type="email"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="maria@ejemplo.co"
+                  placeholder="maria@correo.com"
                   className="tq-input"
                 />
               </div>
@@ -402,10 +356,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <Button type="submit" variant="primary" size="lg" fullWidth disabled={loading}>
               {loading ? 'Creando cuenta...' : 'Crear cuenta y continuar'}
             </Button>
-
-            <Button type="button" variant="secondary" size="lg" fullWidth onClick={handleGoogleAccess}>
-              Registrarme con Google
-            </Button>
           </form>
         )}
 
@@ -435,7 +385,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     type="email"
                     value={recoverEmail}
                     onChange={(e) => setRecoverEmail(e.target.value)}
-                    placeholder="tu.correo@ejemplo.co"
+                    placeholder="tu@correo.com"
                     className="tq-input"
                   />
                 </div>
@@ -467,79 +417,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           </div>
         )}
 
-        {/* Accesos rápidos de ejemplo */}
-        <div className="pt-5 border-t border-[#DDF3F1] dark:border-[#DDF3F1]/20 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#1F2937] dark:text-[#FFF7EE]">
-            <ShieldCheck className="w-4 h-4 text-[#0B6E6B] dark:text-[#7CE3DD]" aria-hidden="true" />
-            <span>Acceso rápido con familias de ejemplo (para probar)</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={async () => {
-                setError('');
-                setLoading(true);
-                try {
-                  const u = await loginWithDemoAccount('usr_fam_restrepo');
-                  onSuccess(u);
-                } catch (err) {
-                  setError(
-                    err instanceof Error ? err.message : 'No pudimos iniciar la cuenta de ejemplo.'
-                  );
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              className="p-4 rounded-[16px] bg-[#FFF7EE] dark:bg-[#094644] hover:bg-[#DDF3F1] dark:hover:bg-[#116A67] text-left transition-colors cursor-pointer space-y-0.5 disabled:opacity-60"
-            >
-              <p className="text-sm font-extrabold text-[#1F2937] dark:text-[#FFF7EE] flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-[#0B6E6B] dark:text-[#7CE3DD]" aria-hidden="true" />
-                Carolina Restrepo
-              </p>
-              <p className="text-xs text-[#6B7280] dark:text-[#CBEAE7]">
-                Medellín · Abuelo Nando y Sofi (Modo perdido)
-              </p>
-            </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={async () => {
-                setError('');
-                setLoading(true);
-                try {
-                  const u = await loginWithDemoAccount('usr_fam_morales');
-                  onSuccess(u);
-                } catch (err) {
-                  setError(
-                    err instanceof Error ? err.message : 'No pudimos iniciar la cuenta de ejemplo.'
-                  );
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              className="p-4 rounded-[16px] bg-[#FFF7EE] dark:bg-[#094644] hover:bg-[#DDF3F1] dark:hover:bg-[#116A67] text-left transition-colors cursor-pointer space-y-0.5 disabled:opacity-60"
-            >
-              <p className="text-sm font-extrabold text-[#1F2937] dark:text-[#FFF7EE] flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-[#0B6E6B] dark:text-[#7CE3DD]" aria-hidden="true" />
-                Andrés Morales
-              </p>
-              <p className="text-xs text-[#6B7280] dark:text-[#CBEAE7]">
-                Bogotá · Mateo · Ideal para probar co-admin
-              </p>
-            </button>
-          </div>
-
-          <div className="pt-2 flex justify-center">
-            <button
-              type="button"
-              onClick={onOpenMaestroLogin}
-              className="text-sm font-bold text-[#0B6E6B] dark:text-[#7CE3DD] hover:underline cursor-pointer min-h-[48px] px-3"
-            >
-              ¿Eres Administrador Maestro? Ir al portal maestro
-            </button>
-          </div>
+        {/* Acceso al Portal Administrador Maestro */}
+        <div className="pt-4 border-t border-[#DDF3F1] dark:border-[#DDF3F1]/20 flex justify-center">
+          <button
+            type="button"
+            onClick={onOpenMaestroLogin}
+            className="text-sm font-bold text-[#0B6E6B] dark:text-[#7CE3DD] hover:underline cursor-pointer min-h-[48px] px-3"
+          >
+            ¿Eres Administrador Maestro? Ir al portal maestro
+          </button>
         </div>
       </section>
     </main>

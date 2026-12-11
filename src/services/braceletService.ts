@@ -2,7 +2,6 @@ import type {
   ApproximateLocation,
   Bracelet,
   CoAdminInvitation,
-  DemoBraceletSummary,
   FamilyMember,
   FamilyNotification,
   Profile,
@@ -161,13 +160,6 @@ export async function updatePublicScanLocation(
   } catch {
     return null;
   }
-}
-
-export async function getDemoBraceletsList(): Promise<DemoBraceletSummary[]> {
-  const res = await apiRequest<{ items: DemoBraceletSummary[] }>('/api/public/demo-list', {
-    useAuth: false,
-  });
-  return res.items;
 }
 
 // ---------- FUNCIONES DEL PANEL FAMILIAR ----------
@@ -358,12 +350,5 @@ export async function markNotificationRead(notifId: string): Promise<void> {
 export async function markAllNotificationsRead(): Promise<void> {
   await apiRequest<{ ok: boolean }>('/api/family/notifications/read-all', {
     method: 'POST',
-  });
-}
-
-export async function resetDemoDatabaseOnServer(): Promise<void> {
-  await apiRequest<{ ok: boolean }>('/api/demo/reset', {
-    method: 'POST',
-    useAuth: false,
   });
 }

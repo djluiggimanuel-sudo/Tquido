@@ -20,9 +20,7 @@ import type {
 } from './src/types/domain.ts';
 import {
   buildPublicProfileProjection,
-  calculateAgeFromBirthDate,
   getDb,
-  resetServerDatabase,
   sanitizeUserForResponse,
   saveDb,
 } from './server/db.ts';
@@ -942,48 +940,6 @@ async function startServer(): Promise<void> {
     }
   );
 
-  app.get('/api/public/demo-list', (_req, res) => {
-    const db = getDb();
-    const prioritized = [...db.bracelets].sort((a, b) => {
-      const rank = (st: Bracelet['estado']) => (st === 'activa' ? 0 : st === 'desactivada' || st === 'perdida' ? 1 : 2);
-      return rank(a.estado) - rank(b.estado);
-    });
-    const list = prioritized.slice(0, 12).map((b) => {
-      const profile = db.profiles.find((p) => p.braceletId === b.id);
-      if (b.estado === 'sin_activar') {
-        return {
-          codigoPublico: b.codigoPublico,
-          etiqueta: 'Pulsera o plaquita nueva',
-          subtitulo: 'Sin activar · Lista para estrenar',
-          estadoVisual: 'sin_activar',
-        };
-      }
-      if (b.estado === 'desactivada' || b.estado === 'perdida') {
-        return {
-          codigoPublico: b.codigoPublico,
-          etiqueta: profile?.apodo || profile?.nombreCompleto || 'Pulsera inactiva',
-          subtitulo: 'Desactivada · Sin datos públicos',
-          estadoVisual: 'desactivada',
-          tipoPerfil: profile?.tipoPerfil || 'persona',
-        };
-      }
-      const age = profile ? calculateAgeFromBirthDate(profile.fechaNacimiento) : undefined;
-      const isPet = profile?.tipoPerfil === 'mascota';
-      return {
-        codigoPublico: b.codigoPublico,
-        etiqueta: `${profile?.apodo || profile?.nombreCompleto || 'Ficha'}${
-          isPet && profile?.especieMascota ? ` (${profile.especieMascota})` : age !== undefined ? ` (${age} años)` : ''
-        }`,
-        subtitulo: profile?.modoPerdido
-          ? `Modo perdido · ${profile.ciudad}`
-          : `Activa · ${profile?.ciudad || 'Colombia'}`,
-        estadoVisual: profile?.modoPerdido ? 'perdida' : 'activa',
-        tipoPerfil: profile?.tipoPerfil || 'persona',
-      };
-    });
-    res.json({ items: list });
-  });
-
   // =========================================================================
   // AUTENTICACIÓN DE FAMILIA
   // =========================================================================
@@ -1023,27 +979,6 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    claimPendingInvitations(user.id, user.correo);
-    const token = signSessionToken(user.id, user.rol);
-    res.json({ token, user: sanitizeUserForResponse(user) });
-  });
-
-  app.post('/api/auth/demo-family', (req, res) => {
-    const userId = String(req.body?.userId || '');
-    if (userId !== 'usr_fam_restrepo' && userId !== 'usr_fam_morales') {
-      res.status(403).json({ error: 'Acceso de ejemplo permitido solo para cuentas familiares demo.' });
-      return;
-    }
-    const db = getDb();
-    const user = db.users.find((u) => u.id === userId && u.rol === 'familia');
-    if (!user) {
-      res.status(404).json({ error: 'Cuenta familiar de ejemplo no encontrada.' });
-      return;
-    }
-    if (user.estado === 'bloqueado') {
-      res.status(403).json({ error: 'Esta cuenta familiar fue bloqueada por el administrador.' });
-      return;
-    }
     claimPendingInvitations(user.id, user.correo);
     const token = signSessionToken(user.id, user.rol);
     res.json({ token, user: sanitizeUserForResponse(user) });
@@ -1111,53 +1046,6 @@ async function startServer(): Promise<void> {
 
     const token = signSessionToken(newUser.id, newUser.rol);
     res.status(201).json({ token, user: sanitizeUserForResponse(newUser) });
-  });
-
-  app.post('/api/auth/google-demo', (req, res) => {
-    const consentAccepted = Boolean(req.body?.consentAccepted);
-    if (!consentAccepted) {
-      res.status(400).json({ error: 'Marca la autorización de tratamiento de datos antes de continuar.' });
-      return;
-    }
-    const correo = String(req.body?.correo || 'familia.google@ejemplo.co').trim().toLowerCase();
-    const nombre = String(req.body?.nombre || 'Familia Conectada').trim();
-    const db = getDb();
-    const existing = db.users.find((u) => u.correo.toLowerCase() === correo);
-    if (existing) {
-      if (existing.rol === 'maestro') {
-        res.status(403).json({ error: 'Usa el portal maestro para ingresar como administrador.' });
-        return;
-      }
-      if (existing.estado === 'bloqueado') {
-        res.status(403).json({ error: 'Esta cuenta se encuentra bloqueada.' });
-        return;
-      }
-      claimPendingInvitations(existing.id, existing.correo);
-      const token = signSessionToken(existing.id, existing.rol);
-      res.json({ token, user: sanitizeUserForResponse(existing) });
-      return;
-    }
-
-    const nowIso = new Date().toISOString();
-    const newUser: User = {
-      id: `usr_google_${Date.now()}`,
-      nombre,
-      correo,
-      telefono: '+57 300 000 0000',
-      rol: 'familia',
-      estado: 'activo',
-      fechaCreacion: nowIso,
-      consentimientoAceptado: { fecha: nowIso, version: CONSENT_VERSION },
-      notificationPreferences: {
-        pushEnabled: true,
-        emailAvisos: correo,
-        whatsappAvisos: '',
-      },
-    };
-    saveDb({ ...db, users: [...db.users, newUser] });
-    claimPendingInvitations(newUser.id, newUser.correo);
-    const token = signSessionToken(newUser.id, newUser.rol);
-    res.json({ token, user: sanitizeUserForResponse(newUser) });
   });
 
   app.get('/api/auth/me', requireAuth, (req: AuthenticatedRequest, res) => {
@@ -1908,11 +1796,6 @@ async function startServer(): Promise<void> {
         n.userId === req.authUser!.id && n.id === notifId ? { ...n, leida: true } : n
       ),
     });
-    res.json({ ok: true });
-  });
-
-  app.post('/api/demo/reset', (_req, res) => {
-    resetServerDatabase();
     res.json({ ok: true });
   });
 

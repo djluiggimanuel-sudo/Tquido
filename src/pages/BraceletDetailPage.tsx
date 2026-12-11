@@ -1554,7 +1554,7 @@ export const BraceletDetailPage: React.FC<BraceletDetailPageProps> = ({
                       type="text"
                       value={coName}
                       onChange={(e) => setCoName(e.target.value)}
-                      placeholder="Ej. Andrés Morales"
+                      placeholder="Nombre completo"
                       className="tq-input"
                     />
                   </div>
@@ -1567,7 +1567,7 @@ export const BraceletDetailPage: React.FC<BraceletDetailPageProps> = ({
                       type="email"
                       value={coEmail}
                       onChange={(e) => setCoEmail(e.target.value)}
-                      placeholder="Ej. andres.morales@ejemplo.co"
+                      placeholder="familiar@correo.com"
                       className="tq-input"
                     />
                   </div>
@@ -1577,16 +1577,6 @@ export const BraceletDetailPage: React.FC<BraceletDetailPageProps> = ({
                   <Button type="submit" variant="primary">
                     Enviar invitación
                   </Button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCoName('Andrés Morales');
-                      setCoEmail('andres.morales@ejemplo.co');
-                    }}
-                    className="min-h-[48px] px-3 rounded-full inline-flex items-center text-sm font-bold text-[#0B6E6B] dark:text-[#7CE3DD] hover:underline cursor-pointer"
-                  >
-                    Probar con correo de Andrés (Familia 2)
-                  </button>
                 </div>
 
                 {coInviteFeedback && (

@@ -11,7 +11,6 @@ interface NavbarProps {
   unreadNotificationsCount?: number;
   onNavigateHome: (sectionId?: string) => void;
   onOpenBuyModal: () => void;
-  onOpenDemoQR?: () => void;
   onOpenLogin: () => void;
   onOpenFamilyPanel: () => void;
 }

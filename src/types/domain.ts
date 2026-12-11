@@ -243,11 +243,3 @@ export type PublicBraceletLookupResult =
       status: 'no_encontrada';
       codigoPublico: string;
     };
-
-export interface DemoBraceletSummary {
-  codigoPublico: string;
-  etiqueta: string;
-  subtitulo: string;
-  estadoVisual: 'activa' | 'perdida' | 'sin_activar' | 'desactivada';
-  tipoPerfil?: ProfileSubjectType;
-}

@@ -8,7 +8,6 @@ import {
   KeyRound,
   MessageCircle,
   Moon,
-  RotateCcw,
   ShieldCheck,
   Sun,
   Trash2,
@@ -21,7 +20,6 @@ import {
   deleteAccountAndData,
   updateUserNotificationPreferences,
 } from '../services/authService';
-import { resetDemoDatabaseOnServer } from '../services/braceletService';
 import {
   DevicePushStatus,
   getDevicePushStatus,
@@ -35,14 +33,12 @@ interface SettingsHelpPageProps {
   user: User;
   onBack: () => void;
   onAccountDeleted: () => void;
-  onResetDemo: () => void;
 }
 
 export const SettingsHelpPage: React.FC<SettingsHelpPageProps> = ({
   user,
   onBack,
   onAccountDeleted,
-  onResetDemo,
 }) => {
   const { isDark, toggleTheme } = useTheme();
   const [nombre, setNombre] = useState(user.nombre);
@@ -453,19 +449,7 @@ export const SettingsHelpPage: React.FC<SettingsHelpPageProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#DDF3F1] dark:border-[#DDF3F1]/20">
-          <button
-            type="button"
-            onClick={async () => {
-              await resetDemoDatabaseOnServer();
-              onResetDemo();
-            }}
-            className="min-h-[48px] px-4 rounded-full text-sm font-bold text-[#6B7280] dark:text-[#CBEAE7] hover:bg-[#DDF3F1] dark:hover:bg-[#116A67] hover:text-[#1F2937] dark:hover:text-[#FFF7EE] inline-flex items-center gap-2 cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            Restablecer datos de ejemplo
-          </button>
-
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-[#DDF3F1] dark:border-[#DDF3F1]/20">
           {!confirmDelete ? (
             <button
               type="button"

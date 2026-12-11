@@ -24,16 +24,6 @@ export async function loginWithEmail(email: string, password: string): Promise<U
   return res.user;
 }
 
-export async function loginWithDemoAccount(userId: string): Promise<User> {
-  const res = await apiRequest<{ token: string; user: User }>('/api/auth/demo-family', {
-    method: 'POST',
-    body: { userId },
-    useAuth: false,
-  });
-  setSessionInMemory(res.token, res.user);
-  return res.user;
-}
-
 export async function registerFamilyAccount(params: {
   nombre: string;
   correo: string;
@@ -42,20 +32,6 @@ export async function registerFamilyAccount(params: {
   consentAccepted: boolean;
 }): Promise<User> {
   const res = await apiRequest<{ token: string; user: User }>('/api/auth/register', {
-    method: 'POST',
-    body: params,
-    useAuth: false,
-  });
-  setSessionInMemory(res.token, res.user);
-  return res.user;
-}
-
-export async function loginWithGoogleDemo(params: {
-  nombre?: string;
-  correo?: string;
-  consentAccepted: boolean;
-}): Promise<User> {
-  const res = await apiRequest<{ token: string; user: User }>('/api/auth/google-demo', {
     method: 'POST',
     body: params,
     useAuth: false,

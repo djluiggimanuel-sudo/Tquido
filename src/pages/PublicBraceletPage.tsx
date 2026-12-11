@@ -21,7 +21,6 @@ import { TquidoSymbol } from '../components/ui/TquidoLogo';
 import { useTheme } from '../hooks/useTheme';
 import { ApiError } from '../services/apiClient';
 import {
-  getDemoBraceletsList,
   getPublicBraceletByCode,
   registerPublicScan,
   updatePublicScanLocation,
@@ -30,14 +29,12 @@ import { ApproximateLocation, PublicBraceletLookupResult } from '../types/domain
 
 interface PublicBraceletPageProps {
   codigoPublico: string;
-  onSelectBraceletCode: (codigo: string) => void;
   onBackHome: () => void;
   onStartActivation: (codigoPublico: string) => void;
 }
 
 export const PublicBraceletPage: React.FC<PublicBraceletPageProps> = ({
   codigoPublico,
-  onSelectBraceletCode,
   onBackHome,
   onStartActivation,
 }) => {
@@ -46,14 +43,6 @@ export const PublicBraceletPage: React.FC<PublicBraceletPageProps> = ({
   const [loading, setLoading] = useState(true);
   const [networkOfflineError, setNetworkOfflineError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
-  const [demoList, setDemoList] = useState<
-    {
-      codigoPublico: string;
-      etiqueta: string;
-      subtitulo: string;
-      estadoVisual: 'activa' | 'perdida' | 'sin_activar' | 'desactivada';
-    }[]
-  >([]);
   const lastRegisteredCodeRef = useRef<string | null>(null);
   const activeScanIdRef = useRef<string | null>(null);
 
@@ -84,12 +73,6 @@ export const PublicBraceletPage: React.FC<PublicBraceletPageProps> = ({
       }
     };
   }, []);
-
-  useEffect(() => {
-    getDemoBraceletsList()
-      .then((items) => setDemoList(items.slice(0, 5)))
-      .catch(() => {});
-  }, [retryTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -739,43 +722,6 @@ export const PublicBraceletPage: React.FC<PublicBraceletPageProps> = ({
             </div>
           );
         })()}
-
-        {/* Selector discreto para probar los cuatro estados de la pulsera */}
-        {demoList.length > 0 && (
-          <div className="pt-2 flex items-center gap-2 overflow-x-auto pb-1">
-            <span className="text-xs font-bold text-[#6B7280] dark:text-[#CBEAE7] whitespace-nowrap shrink-0">
-              Probar:
-            </span>
-            {demoList.map((demo) => {
-              const active = demo.codigoPublico === codigoPublico;
-              return (
-                <button
-                  key={demo.codigoPublico}
-                  type="button"
-                  onClick={() => onSelectBraceletCode(demo.codigoPublico)}
-                  className={`min-h-[48px] px-4 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#0B6E6B] text-white dark:bg-[#DDF3F1] dark:text-[#073C3A]'
-                      : 'bg-white dark:bg-[#0B524F] text-[#1F2937] dark:text-[#FFF7EE] hover:bg-[#DDF3F1] dark:hover:bg-[#116A67]'
-                  }`}
-                >
-                  {demo.etiqueta}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => onSelectBraceletCode('codigoInvalidoTest')}
-              className={`min-h-[48px] px-4 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                result && (result.status === 'no_encontrada' || result.status === 'desactivada')
-                  ? 'bg-[#1F2937] text-white dark:bg-[#FF7A59] dark:text-[#1F2937]'
-                  : 'bg-white dark:bg-[#0B524F] text-[#6B7280] dark:text-[#CBEAE7] hover:bg-[#E5E7EB] dark:hover:bg-[#116A67]'
-              }`}
-            >
-              Desactivada
-            </button>
-          </div>
-        )}
       </main>
 
       {/* Pie mínimo oficial del manual */}

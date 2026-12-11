@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -19,18 +19,17 @@ import cuidadoPhoto from '../assets/images/foto_cuidado_tquido_1796655282688.jpg
 import deportePhoto from '../assets/images/foto_deporte_tquido_1796655284255.jpg';
 import motoPhoto from '../assets/images/foto_moto_tquido_1796655284197.jpg';
 import mascotasPhoto from '../assets/images/foto_mascotas_tquido_1796660486328.jpg';
+import paso1Photo from '../assets/images/paso_01_activar_qr_1796949133440.jpg';
+import paso2Photo from '../assets/images/paso_02_privacidad_ficha_1796949133831.jpg';
+import paso3Photo from '../assets/images/paso_03_escaneo_alerta_1796949134784.jpg';
 import { AudienceIllustration } from '../components/illustrations/FamilyIllustrations';
 import { BraceletColorChoice } from '../components/modals/ActionModals';
 import { Button } from '../components/ui/Button';
 import { ScrollReveal, useScrollParallax } from '../components/ui/ScrollReveal';
-import { StatusChip } from '../components/ui/StatusChip';
 import { TquidoLogo } from '../components/ui/TquidoLogo';
 import { useTheme } from '../hooks/useTheme';
-import { getDemoBraceletsList } from '../services/braceletService';
-import type { DemoBraceletSummary } from '../types/domain';
 
 interface LandingPageProps {
-  onOpenPublicProfile: (codigoPublico: string) => void;
   onOpenBuyModal: (color?: BraceletColorChoice) => void;
   onNavigatePrivacy: () => void;
 }
@@ -226,8 +225,43 @@ const BraceletPreviewSvg: React.FC<{ bandHex: string; title: string }> = ({ band
   );
 };
 
+const HOW_IT_WORKS_STEPS = [
+  {
+    key: 'paso1',
+    num: '01',
+    title: 'Activa tu pulsera o plaquita',
+    description:
+      'Cuando recibes tu pulsera o plaquita física, escaneas el QR, creas tu cuenta familiar y la activas en 2 minutos.',
+    photo: paso1Photo,
+    photoAlt:
+      'Manos sosteniendo una pulsera turquesa TQUiDO junto a un celular escaneando el código QR sobre una mesa de madera',
+    icon: QrCode,
+  },
+  {
+    key: 'paso2',
+    num: '02',
+    title: 'Completa la ficha y elige qué se muestra',
+    description:
+      'Cada dato tiene un interruptor Público / Privado. Tú decides qué información de cuidado y qué teléfonos se ven.',
+    photo: paso2Photo,
+    photoAlt:
+      'Familiar configurando en su celular los controles de privacidad de su ficha TQUiDO junto a su pulsera turquesa y placa de mascota',
+    icon: Lock,
+  },
+  {
+    key: 'paso3',
+    num: '03',
+    title: 'Si se pierde, la escanean y te avisan',
+    description:
+      'Quien la encuentre escanea el QR, te llama o escribe por WhatsApp con un toque, y recibes aviso inmediato con la ubicación.',
+    photo: paso3Photo,
+    photoAlt:
+      'Persona amable en un parque soleado escaneando la pulsera QR TQUiDO de un adulto mayor para contactar a su familia',
+    icon: PhoneCall,
+  },
+];
+
 export const LandingPage: React.FC<LandingPageProps> = ({
-  onOpenPublicProfile,
   onOpenBuyModal,
   onNavigatePrivacy,
 }) => {
@@ -235,47 +269,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const qrPatternParallaxRef = useScrollParallax(0.14, 26);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
-  const [demoList, setDemoList] = useState<DemoBraceletSummary[]>([
-    {
-      codigoPublico: 'q9Kp3mXv8R2nLz7W',
-      etiqueta: 'Abuelo Nando',
-      subtitulo: 'Activa · Medellín, Antioquia',
-      estadoVisual: 'activa',
-    },
-    {
-      codigoPublico: 't4Yh8Nb6Vc1Mp5Qx',
-      etiqueta: 'Sofi',
-      subtitulo: 'Modo perdido · Medellín, Antioquia',
-      estadoVisual: 'perdida',
-    },
-    {
-      codigoPublico: 'k7Jm2Fs9Wd4Rz8Lp',
-      etiqueta: 'Mateo',
-      subtitulo: 'Activa · Bogotá, D.C.',
-      estadoVisual: 'activa',
-    },
-    {
-      codigoPublico: 'p5Rm8Kx2Lq9Vt4Nz',
-      etiqueta: 'Milo (Perro)',
-      subtitulo: 'Activa · Bogotá, D.C.',
-      estadoVisual: 'activa',
-      tipoPerfil: 'mascota',
-    },
-    {
-      codigoPublico: 'v6Cx9Zt3Bn8Hq2Km',
-      etiqueta: 'Pulsera o plaquita nueva',
-      subtitulo: 'Sin activar · Lista para estrenar',
-      estadoVisual: 'sin_activar',
-    },
-  ]);
-
-  useEffect(() => {
-    getDemoBraceletsList()
-      .then((items) => {
-        if (items.length > 0) setDemoList(items.slice(0, 5));
-      })
-      .catch(() => {});
-  }, []);
 
   const markPhotoFailed = (key: string) => {
     setFailedPhotos((prev) => ({ ...prev, [key]: true }));
@@ -361,13 +354,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>Tú decides qué se muestra</span>
                 <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => onOpenPublicProfile('q9Kp3mXv8R2nLz7W')}
-                  className="text-[#0B6E6B] dark:text-[#FFC857] font-bold hover:underline underline-offset-4 cursor-pointer"
-                >
-                  Probar ficha de ejemplo
-                </button>
+                <span>Aviso automático al instante</span>
               </div>
             </ScrollReveal>
 
@@ -406,73 +393,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Selector rápido de demostración */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
-        <ScrollReveal variant="up">
-          <div className="bg-white dark:bg-[#0B524F] rounded-[24px] p-6 sm:p-8 shadow-[var(--tq-sombra)] border border-transparent dark:border-[#DDF3F1]/15">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-[24px] sm:text-[32px] font-extrabold text-[#1F2937] dark:text-[#FFF7EE]">
-                  Escanea y mira quién soy
-                </h2>
-                <p className="text-base text-[#6B7280] dark:text-[#CBEAE7] mt-1">
-                  Prueba los ejemplos reales de personas y mascotas preparados en TQUiDO.
-                </p>
-              </div>
-              <span className="text-sm font-bold text-[#0B6E6B] dark:text-[#7CE3DD]">
-                Carga rápida en cualquier celular
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              {demoList.map((item, idx) => {
-                const chipVariant =
-                  item.estadoVisual === 'perdida'
-                    ? 'modo_perdido'
-                    : item.estadoVisual === 'sin_activar'
-                      ? 'sin_activar'
-                      : 'activa';
-                const statusLabel =
-                  item.estadoVisual === 'perdida'
-                    ? 'Modo perdido'
-                    : item.estadoVisual === 'sin_activar'
-                      ? 'Sin activar'
-                      : 'Activa';
-
-                return (
-                  <ScrollReveal
-                    key={item.codigoPublico}
-                    variant="up"
-                    delay={idx * 65}
-                    distance={18}
-                    className="h-full"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onOpenPublicProfile(item.codigoPublico)}
-                      className="w-full h-full text-left p-4 sm:p-5 rounded-[20px] bg-[#FFF7EE] dark:bg-[#094644] hover:bg-[#DDF3F1]/65 dark:hover:bg-[#116A67] border border-transparent dark:border-[#DDF3F1]/15 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-3 min-h-[132px] cursor-pointer"
-                    >
-                      <div className="space-y-2">
-                        <StatusChip variant={chipVariant}>{statusLabel}</StatusChip>
-                        <p className="text-base font-extrabold text-[#1F2937] dark:text-[#FFF7EE]">
-                          {item.etiqueta}
-                        </p>
-                        <p className="text-sm text-[#6B7280] dark:text-[#CBEAE7]">{item.subtitulo}</p>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B6E6B] dark:text-[#7CE3DD]">
-                        Abrir ficha
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                    </button>
-                  </ScrollReveal>
-                );
-              })}
-            </div>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* Cómo funciona: 3 tarjetas */}
+      {/* Cómo funciona: 3 tarjetas con fotografía real */}
       <section id="como-funciona" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <ScrollReveal variant="up" className="max-w-2xl mb-10">
           <h2 className="text-[24px] sm:text-[32px] font-extrabold text-[#1F2937] dark:text-[#FFF7EE] text-balance">
@@ -484,56 +405,47 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ScrollReveal variant="up" delay={0} className="h-full">
-            <article className="h-full bg-white dark:bg-[#0B524F] rounded-[24px] p-6 sm:p-7 shadow-[var(--tq-sombra)] border border-transparent dark:border-[#DDF3F1]/15 space-y-4 transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="w-11 h-11 rounded-[16px] bg-[#DDF3F1] dark:bg-[#116A67] text-[#0B6E6B] dark:text-[#FFF7EE] font-extrabold text-lg tabular-nums flex items-center justify-center">
-                  01
-                </span>
-                <QrCode className="w-6 h-6 text-[#0B6E6B] dark:text-[#7CE3DD]" aria-hidden="true" />
-              </div>
-              <h3 className="text-[20px] sm:text-[24px] font-bold text-[#1F2937] dark:text-[#FFF7EE]">
-                Activa tu pulsera o plaquita
-              </h3>
-              <p className="text-base text-[#6B7280] dark:text-[#CBEAE7] leading-[1.6]">
-                Cuando recibes tu pulsera o plaquita física, escaneas el QR, creas tu cuenta familiar y la activas en 2 minutos.
-              </p>
-            </article>
-          </ScrollReveal>
+          {HOW_IT_WORKS_STEPS.map((step, idx) => {
+            const StepIcon = step.icon;
+            const hasError = Boolean(failedPhotos[step.key]);
 
-          <ScrollReveal variant="up" delay={90} className="h-full">
-            <article className="h-full bg-white dark:bg-[#0B524F] rounded-[24px] p-6 sm:p-7 shadow-[var(--tq-sombra)] border border-transparent dark:border-[#DDF3F1]/15 space-y-4 transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="w-11 h-11 rounded-[16px] bg-[#DDF3F1] dark:bg-[#116A67] text-[#0B6E6B] dark:text-[#FFF7EE] font-extrabold text-lg tabular-nums flex items-center justify-center">
-                  02
-                </span>
-                <Lock className="w-6 h-6 text-[#0B6E6B] dark:text-[#7CE3DD]" aria-hidden="true" />
-              </div>
-              <h3 className="text-[20px] sm:text-[24px] font-bold text-[#1F2937] dark:text-[#FFF7EE]">
-                Completa la ficha y elige qué se muestra
-              </h3>
-              <p className="text-base text-[#6B7280] dark:text-[#CBEAE7] leading-[1.6]">
-                Cada dato tiene un interruptor Público / Privado. Tú decides qué información de cuidado y qué teléfonos se ven.
-              </p>
-            </article>
-          </ScrollReveal>
+            return (
+              <ScrollReveal key={step.key} variant="up" delay={idx * 90} className="h-full">
+                <article className="group h-full bg-white dark:bg-[#0B524F] rounded-[24px] overflow-hidden shadow-[var(--tq-sombra)] border border-transparent dark:border-[#DDF3F1]/15 flex flex-col transition-transform duration-200 hover:-translate-y-0.5">
+                  <div className="relative aspect-[4/3] bg-gradient-to-br from-[#DDF3F1] to-[#BCE7E3] dark:from-[#094644] dark:to-[#116A67] overflow-hidden">
+                    {!hasError ? (
+                      <img
+                        src={step.photo}
+                        alt={step.photoAlt}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        onError={() => markPhotoFailed(step.key)}
+                        className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-2 text-[#0B6E6B] dark:text-[#DDF3F1]">
+                        <StepIcon className="w-10 h-10" aria-hidden="true" />
+                        <span className="text-sm font-extrabold tabular-nums">Paso {step.num}</span>
+                      </div>
+                    )}
+                  </div>
 
-          <ScrollReveal variant="up" delay={180} className="h-full">
-            <article className="h-full bg-white dark:bg-[#0B524F] rounded-[24px] p-6 sm:p-7 shadow-[var(--tq-sombra)] border border-transparent dark:border-[#DDF3F1]/15 space-y-4 transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="w-11 h-11 rounded-[16px] bg-[#FFF1CC] text-[#7A5200] font-extrabold text-lg tabular-nums flex items-center justify-center">
-                  03
-                </span>
-                <PhoneCall className="w-6 h-6 text-[#0B6E6B] dark:text-[#7CE3DD]" aria-hidden="true" />
-              </div>
-              <h3 className="text-[20px] sm:text-[24px] font-bold text-[#1F2937] dark:text-[#FFF7EE]">
-                Si se pierde, la escanean y te avisan
-              </h3>
-              <p className="text-base text-[#6B7280] dark:text-[#CBEAE7] leading-[1.6]">
-                Quien la encuentre escanea el QR, te llama o escribe por WhatsApp con un toque, y recibes aviso del escaneo.
-              </p>
-            </article>
-          </ScrollReveal>
+                  <div className="p-6 sm:p-7 space-y-3 flex-1 flex flex-col">
+                    <div className="flex items-center justify-between gap-2 text-sm font-extrabold text-[#0B6E6B] dark:text-[#7CE3DD] tabular-nums">
+                      <span>Paso {step.num}</span>
+                      <StepIcon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-[20px] sm:text-[22px] font-bold text-[#1F2937] dark:text-[#FFF7EE] leading-snug">
+                      {step.title}
+                    </h3>
+                    <p className="text-base text-[#6B7280] dark:text-[#CBEAE7] leading-[1.6]">
+                      {step.description}
+                    </p>
+                  </div>
+                </article>
+              </ScrollReveal>
+            );
+          })}
         </div>
       </section>
 
@@ -769,19 +681,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Hoy empieza a cuidarte de otra forma.
               </h2>
               <p className="text-base sm:text-lg text-white/95">
-                Te cuido, aunque no esté contigo. Pide tu pulsera o mira cómo funciona una ficha real.
+                Te cuido, aunque no esté contigo. Pide tu pulsera o plaquita QR y protégelos hoy mismo.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
               <Button variant="coral" size="lg" onClick={() => onOpenBuyModal('Turquesa')}>
-                Quiero mi pulsera
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => onOpenPublicProfile('t4Yh8Nb6Vc1Mp5Qx')}
-              >
-                Ver modo perdido
+                Quiero mi pulsera o plaquita
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </Button>
             </div>
           </div>

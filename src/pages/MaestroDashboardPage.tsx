@@ -1796,7 +1796,7 @@ export const MaestroDashboardPage: React.FC<MaestroDashboardPageProps> = ({
                       type="email"
                       value={newBuyerCorreo}
                       onChange={(e) => setNewBuyerCorreo(e.target.value)}
-                      placeholder="juliana@ejemplo.co"
+                      placeholder="cliente@correo.com"
                       className="tq-input"
                     />
                   </div>

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { TquidoSymbol } from '../ui/TquidoLogo';
 
 export type BraceletColorChoice = 'Turquesa' | 'Coral' | 'Amarillo' | 'Tinta';
 
@@ -231,74 +230,6 @@ export const BuyBraceletModal: React.FC<BuyModalProps> = ({
             </div>
           </form>
         )}
-      </div>
-    </div>
-  );
-};
-
-interface PhaseNoticeModalProps {
-  open: boolean;
-  context: 'login' | 'activation';
-  onClose: () => void;
-  onTryPublicDemo: () => void;
-}
-
-export const PhaseTwoNoticeModal: React.FC<PhaseNoticeModalProps> = ({
-  open,
-  context,
-  onClose,
-  onTryPublicDemo,
-}) => {
-  if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-[#042423]/70 backdrop-blur-xs flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-fase2"
-    >
-      <div className="bg-white dark:bg-[#0B524F] rounded-[var(--tq-radio-lg)] max-w-md w-full p-6 sm:p-8 shadow-[var(--tq-sombra)] border border-transparent dark:border-[#DDF3F1]/15 space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="w-12 h-12 rounded-full bg-[var(--tq-surface-brisa)] flex items-center justify-center shrink-0">
-            <TquidoSymbol size={32} />
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar ventana"
-            className="min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center hover:bg-[var(--tq-surface-brisa)] text-[var(--tq-text)] cursor-pointer"
-          >
-            <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="space-y-2">
-          <h2 id="titulo-fase2" className="text-2xl font-extrabold text-[var(--tq-text)]">
-            {context === 'activation' ? 'Activa tu pulsera TQUiDO' : 'Cuenta familiar TQUiDO'}
-          </h2>
-          <p className="text-base text-[var(--tq-text-soft)] leading-relaxed">
-            {context === 'activation'
-              ? 'Puedes probar una ficha de ejemplo o iniciar sesión para activar tu pulsera.'
-              : 'Ingresa a tu cuenta familiar para administrar tus pulseras y fichas.'}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2.5 pt-1">
-          <Button
-            variant="primary"
-            fullWidth
-            onClick={() => {
-              onClose();
-              onTryPublicDemo();
-            }}
-          >
-            Probar fichas públicas de ejemplo
-          </Button>
-          <Button variant="secondary" fullWidth onClick={onClose}>
-            Cerrar
-          </Button>
-        </div>
       </div>
     </div>
   );

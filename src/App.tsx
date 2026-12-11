@@ -282,7 +282,6 @@ export default function App() {
         <Suspense fallback={<RouteLoadingFallback />}>
           <PublicBraceletPage
             codigoPublico={route.codigoPublico}
-            onSelectBraceletCode={(codigo) => navigateTo({ view: 'public', codigoPublico: codigo })}
             onBackHome={() => navigateTo({ view: 'landing' })}
             onStartActivation={handleStartActivationFromQR}
           />
@@ -348,7 +347,6 @@ export default function App() {
         unreadNotificationsCount={unreadCount}
         onNavigateHome={(sectionId) => navigateTo({ view: 'landing' }, sectionId)}
         onOpenBuyModal={() => openBuyWithColor('Turquesa')}
-        onOpenDemoQR={() => navigateTo({ view: 'public', codigoPublico: 'q9Kp3mXv8R2nLz7W' })}
         onOpenLogin={() => navigateTo({ view: 'auth', mode: 'login' })}
         onOpenFamilyPanel={() =>
           navigateTo(currentUser?.rol === 'maestro' ? { view: 'maestro' } : { view: 'panel' })
@@ -359,7 +357,6 @@ export default function App() {
         <Suspense fallback={<RouteLoadingFallback />}>
           {route.view === 'landing' && (
             <LandingPage
-              onOpenPublicProfile={(codigo) => navigateTo({ view: 'public', codigoPublico: codigo })}
               onOpenBuyModal={(color) => openBuyWithColor(color)}
               onNavigatePrivacy={() => navigateTo({ view: 'privacidad' })}
             />
@@ -441,7 +438,6 @@ export default function App() {
               user={currentUser}
               onBack={() => navigateTo({ view: 'panel' })}
               onAccountDeleted={() => navigateTo({ view: 'landing' })}
-              onResetDemo={() => navigateTo({ view: 'landing' })}
             />
           )}
 
@@ -459,7 +455,6 @@ export default function App() {
         onNavigateHome={(sectionId) => navigateTo({ view: 'landing' }, sectionId)}
         onNavigatePrivacy={() => navigateTo({ view: 'privacidad' })}
         onNavigateTerms={() => navigateTo({ view: 'terminos' })}
-        onOpenDemoQR={() => navigateTo({ view: 'public', codigoPublico: 'q9Kp3mXv8R2nLz7W' })}
         onOpenMaestro={() => navigateTo({ view: 'maestro' })}
       />
 

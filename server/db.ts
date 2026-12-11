@@ -27,7 +27,7 @@ export interface ServerDatabase {
   pushSubscriptions: StoredPushSubscription[];
   vapidKeys?: { publicKey: string; privateKey: string; subject: string };
   maestroPasswordHash: string | null;
-  seedMigratedMilo?: boolean;
+  productionCleaned?: boolean;
 }
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
@@ -46,42 +46,6 @@ function ensureSafeDbPath(): string {
 function createSeedDatabase(): ServerDatabase {
   const users: User[] = [
     {
-      id: 'usr_fam_restrepo',
-      nombre: 'Carolina Gómez de Restrepo',
-      correo: 'carolina.restrepo@ejemplo.co',
-      telefono: '+57 300 412 8890',
-      rol: 'familia',
-      estado: 'activo',
-      fechaCreacion: '2026-09-12T14:20:00.000Z',
-      consentimientoAceptado: {
-        fecha: '2026-09-12T14:20:00.000Z',
-        version: 'v1.0-CO-2026',
-      },
-      notificationPreferences: {
-        pushEnabled: true,
-        emailAvisos: 'carolina.restrepo@ejemplo.co',
-        whatsappAvisos: '+57 300 412 8890',
-      },
-    },
-    {
-      id: 'usr_fam_morales',
-      nombre: 'Andrés Morales Herrera',
-      correo: 'andres.morales@ejemplo.co',
-      telefono: '+57 315 789 2214',
-      rol: 'familia',
-      estado: 'activo',
-      fechaCreacion: '2026-10-03T09:15:00.000Z',
-      consentimientoAceptado: {
-        fecha: '2026-10-03T09:15:00.000Z',
-        version: 'v1.0-CO-2026',
-      },
-      notificationPreferences: {
-        pushEnabled: true,
-        emailAvisos: 'andres.morales@ejemplo.co',
-        whatsappAvisos: '+57 315 789 2214',
-      },
-    },
-    {
       id: 'usr_maestro_admin',
       nombre: 'Administrador Maestro',
       correo: 'maestro@pulseraqr.co',
@@ -96,427 +60,36 @@ function createSeedDatabase(): ServerDatabase {
     },
   ];
 
-  const batches: Batch[] = [
-    {
-      id: 'batch_01',
-      nombre: 'Lote Medellín Septiembre 2026',
-      cantidad: 2,
-      fecha: '2026-09-01T10:00:00.000Z',
-      creadoPor: 'usr_maestro_admin',
-    },
-    {
-      id: 'batch_02',
-      nombre: 'Lote Bogotá Octubre 2026',
-      cantidad: 2,
-      fecha: '2026-10-01T10:00:00.000Z',
-      creadoPor: 'usr_maestro_admin',
-    },
-  ];
-
-  const bracelets: Bracelet[] = [
-    {
-      id: 'brc_hernando',
-      codigoPublico: 'q9Kp3mXv8R2nLz7W',
-      lote: 'Lote Medellín Septiembre 2026',
-      estado: 'activa',
-      ownerId: 'usr_fam_restrepo',
-      fechaActivacion: '2026-09-12T14:35:00.000Z',
-    },
-    {
-      id: 'brc_sofia',
-      codigoPublico: 't4Yh8Nb6Vc1Mp5Qx',
-      lote: 'Lote Medellín Septiembre 2026',
-      estado: 'activa',
-      ownerId: 'usr_fam_restrepo',
-      fechaActivacion: '2026-09-14T11:10:00.000Z',
-    },
-    {
-      id: 'brc_mateo',
-      codigoPublico: 'k7Jm2Fs9Wd4Rz8Lp',
-      lote: 'Lote Bogotá Octubre 2026',
-      estado: 'activa',
-      ownerId: 'usr_fam_morales',
-      fechaActivacion: '2026-10-03T09:30:00.000Z',
-    },
-    {
-      id: 'brc_milo',
-      codigoPublico: 'p5Rm8Kx2Lq9Vt4Nz',
-      lote: 'Lote Bogotá Octubre 2026',
-      estado: 'activa',
-      ownerId: 'usr_fam_morales',
-      fechaActivacion: '2026-10-05T15:20:00.000Z',
-    },
-    {
-      id: 'brc_sin_activar',
-      codigoPublico: 'v6Cx9Zt3Bn8Hq2Km',
-      lote: 'Lote Bogotá Octubre 2026',
-      estado: 'sin_activar',
-      ownerId: null,
-      fechaActivacion: null,
-    },
-  ];
-
-  const profiles: Profile[] = [
-    {
-      id: 'prof_hernando',
-      braceletId: 'brc_hernando',
-      nombreCompleto: 'Hernando Restrepo Valencia',
-      apodo: 'Abuelo Nando',
-      avatarPreset: 'abuelo',
-      fechaNacimiento: '1948-04-19',
-      ciudad: 'Medellín, Antioquia',
-      tipoSangre: 'O+',
-      alergias: 'Alérgico a la sulfa',
-      medicamentos: 'Donepezilo 10 mg (noche) · Losartán 50 mg (mañana)',
-      condicionesSeleccionadas: ['Alzheimer o pérdida de memoria'],
-      condicionTextoLibre: 'Puede desorientarse si sale solo del barrio Laureles.',
-      epsSeguro: 'Sura EPS',
-      instruccionesAyuda:
-        'Háblale con voz suave y tranquila, llámalo "Don Nando". No lo contradigas si está confundido; invítalo a sentarse en un lugar iluminado mientras llamas a Carolina.',
-      notasImportantes: 'Le gusta escuchar bambucos; mencionar a su nieta Sofía lo calma rápido.',
-      contactos: [
-        {
-          id: 'cnt_h1',
-          nombre: 'Carolina Gómez',
-          parentesco: 'Hija (cuidadora principal)',
-          telefono: '3004128890',
-          whatsapp: '573004128890',
-          prioridad: 1,
-        },
-        {
-          id: 'cnt_h2',
-          nombre: 'Julián Restrepo',
-          parentesco: 'Hijo',
-          telefono: '3116549032',
-          whatsapp: '573116549032',
-          prioridad: 2,
-        },
-      ],
-      direccionResidencia: 'Circular 74B #39-18, Laureles, Medellín',
-      numeroDocumento: 'CC 8.245.910',
-      informacionAdicional: 'Llave de repuesto en portería del edificio.',
-      visibilidad: {
-        nombreCompleto: true,
-        apodo: true,
-        foto: true,
-        especieRaza: true,
-        fechaNacimiento: true,
-        ciudad: true,
-        tipoSangre: true,
-        alergias: true,
-        medicamentos: false,
-        condiciones: true,
-        epsSeguro: true,
-        instruccionesAyuda: true,
-        notasImportantes: true,
-        contactos: true,
-        direccionResidencia: false,
-        numeroDocumento: false,
-        informacionAdicional: false,
-      },
-      modoPerdido: false,
-      mensajePerdido: '',
-    },
-    {
-      id: 'prof_sofia',
-      braceletId: 'brc_sofia',
-      nombreCompleto: 'Sofía Restrepo Gómez',
-      apodo: 'Sofi',
-      avatarPreset: 'nina',
-      fechaNacimiento: '2019-07-08',
-      ciudad: 'Medellín, Antioquia',
-      tipoSangre: 'A+',
-      alergias: 'Ninguna conocida',
-      medicamentos: 'No toma medicamentos diarios',
-      condicionesSeleccionadas: ['Autismo'],
-      condicionTextoLibre: 'Sensibilidad auditiva a ruidos fuertes o multitudes.',
-      epsSeguro: 'Sura EPS',
-      instruccionesAyuda:
-        'No la tomes del brazo de golpe. Agáchate a su altura, háblale despacio y muéstrale un lugar tranquilo sin sirenas ni bocinas. Responde bien si le muestras la foto de su mamá.',
-      notasImportantes: 'Puede no responder con palabras cuando está asustada.',
-      contactos: [
-        {
-          id: 'cnt_s1',
-          nombre: 'Carolina Gómez',
-          parentesco: 'Mamá',
-          telefono: '3004128890',
-          whatsapp: '573004128890',
-          prioridad: 1,
-        },
-        {
-          id: 'cnt_s2',
-          nombre: 'Julián Restrepo',
-          parentesco: 'Papá',
-          telefono: '3116549032',
-          whatsapp: '573116549032',
-          prioridad: 2,
-        },
-      ],
-      direccionResidencia: 'Circular 74B #39-18, Laureles, Medellín',
-      numeroDocumento: 'TI 1.036.442.819',
-      informacionAdicional: 'Colegio Campestre El Poblado, ruta 4.',
-      visibilidad: {
-        nombreCompleto: true,
-        apodo: true,
-        foto: true,
-        especieRaza: true,
-        fechaNacimiento: true,
-        ciudad: true,
-        tipoSangre: true,
-        alergias: false,
-        medicamentos: false,
-        condiciones: true,
-        epsSeguro: false,
-        instruccionesAyuda: true,
-        notasImportantes: true,
-        contactos: true,
-        direccionResidencia: false,
-        numeroDocumento: false,
-        informacionAdicional: false,
-      },
-      modoPerdido: true,
-      mensajePerdido:
-        'Estoy perdida cerca del Parque Lleras. Por favor quédate conmigo en un sitio tranquilo y llama de inmediato a mi mamá o a mi papá.',
-    },
-    {
-      id: 'prof_mateo',
-      braceletId: 'brc_mateo',
-      nombreCompleto: 'Mateo Morales Herrera',
-      apodo: 'Mateo',
-      avatarPreset: 'deportista',
-      fechaNacimiento: '1994-11-23',
-      ciudad: 'Bogotá, D.C.',
-      tipoSangre: 'O-',
-      alergias: 'Penicilina y derivados (reacción severa)',
-      medicamentos: 'Ninguno',
-      condicionesSeleccionadas: [],
-      condicionTextoLibre: 'Ciclista aficionado en salidas por vía a La Calera.',
-      epsSeguro: 'Sanitas EPS + Póliza Colsanitas',
-      instruccionesAyuda:
-        'En caso de caída en bicicleta, no retirar el casco salvo riesgo inminente y contactar a mi esposa o hermano de inmediato.',
-      notasImportantes: 'Donante de sangre O-.',
-      contactos: [
-        {
-          id: 'cnt_m1',
-          nombre: 'Laura Pineda',
-          parentesco: 'Esposa',
-          telefono: '3182904411',
-          whatsapp: '573182904411',
-          prioridad: 1,
-        },
-        {
-          id: 'cnt_m2',
-          nombre: 'Andrés Morales',
-          parentesco: 'Hermano',
-          telefono: '3157892214',
-          whatsapp: '573157892214',
-          prioridad: 2,
-        },
-      ],
-      direccionResidencia: 'Calle 116 #18-42, Usaquén, Bogotá',
-      numeroDocumento: 'CC 1.020.781.334',
-      informacionAdicional: 'Grupo de ciclismo Ruta Norte.',
-      visibilidad: {
-        nombreCompleto: true,
-        apodo: false,
-        foto: true,
-        especieRaza: true,
-        fechaNacimiento: true,
-        ciudad: true,
-        tipoSangre: true,
-        alergias: true,
-        medicamentos: false,
-        condiciones: true,
-        epsSeguro: true,
-        instruccionesAyuda: true,
-        notasImportantes: false,
-        contactos: true,
-        direccionResidencia: false,
-        numeroDocumento: false,
-        informacionAdicional: false,
-      },
-      modoPerdido: false,
-      mensajePerdido: '',
-    },
-    {
-      id: 'prof_milo',
-      braceletId: 'brc_milo',
-      tipoPerfil: 'mascota',
-      especieMascota: 'Perro',
-      razaColor: 'Criollo mediano · Pelaje dorado y pechera turquesa',
-      nombreCompleto: 'Milo Morales',
-      apodo: 'Milo',
-      avatarPreset: 'perro',
-      fechaNacimiento: '2023-05-12',
-      ciudad: 'Bogotá, D.C.',
-      tipoSangre: '',
-      alergias: 'Alérgico al pollo; come concentrado hipoalergénico',
-      medicamentos: 'Ninguno por ahora',
-      condicionesSeleccionadas: [
-        'Amigable con personas',
-        'Vacunas al día',
-        'Se asusta con pólvora o truenos',
-      ],
-      condicionTextoLibre: 'Lleva collar turquesa con plaquita QR TQUiDO.',
-      epsSeguro: 'Veterinaria La Sabana (Usaquén)',
-      instruccionesAyuda:
-        'Es muy noble pero puede correr si escucha pólvora o motos fuertes. Acércate agachado, llámalo "Milito" y ofrécele agua mientras llamas a su familia.',
-      notasImportantes: 'Le encantan las galletas de avena para perro.',
-      contactos: [
-        {
-          id: 'cnt_p1',
-          nombre: 'Laura Pineda',
-          parentesco: 'Mamá humana',
-          telefono: '3182904411',
-          whatsapp: '573182904411',
-          prioridad: 1,
-        },
-        {
-          id: 'cnt_p2',
-          nombre: 'Andrés Morales',
-          parentesco: 'Papá humano',
-          telefono: '3157892214',
-          whatsapp: '573157892214',
-          prioridad: 2,
-        },
-      ],
-      direccionResidencia: 'Calle 116 #18-42, Usaquén, Bogotá',
-      numeroDocumento: 'Microchip 900118002349112',
-      informacionAdicional: 'Pasea por el parque de la 116 todas las tardes.',
-      visibilidad: {
-        nombreCompleto: true,
-        apodo: true,
-        foto: true,
-        especieRaza: true,
-        fechaNacimiento: true,
-        ciudad: true,
-        tipoSangre: false,
-        alergias: true,
-        medicamentos: false,
-        condiciones: true,
-        epsSeguro: true,
-        instruccionesAyuda: true,
-        notasImportantes: true,
-        contactos: true,
-        direccionResidencia: false,
-        numeroDocumento: false,
-        informacionAdicional: false,
-      },
-      modoPerdido: false,
-      mensajePerdido: '',
-    },
-  ];
-
-  const familyMembers: FamilyMember[] = [
-    {
-      id: 'fm_1',
-      userId: 'usr_fam_restrepo',
-      profileId: 'prof_hernando',
-      permiso: 'propietario',
-    },
-    {
-      id: 'fm_2',
-      userId: 'usr_fam_restrepo',
-      profileId: 'prof_sofia',
-      permiso: 'propietario',
-    },
-    {
-      id: 'fm_3',
-      userId: 'usr_fam_morales',
-      profileId: 'prof_mateo',
-      permiso: 'propietario',
-    },
-    {
-      id: 'fm_4',
-      userId: 'usr_fam_morales',
-      profileId: 'prof_milo',
-      permiso: 'propietario',
-    },
-  ];
-
-  const scanLogs: ScanLog[] = [
-    {
-      id: 'scan_01',
-      braceletId: 'brc_sofia',
-      fechaHora: '2026-12-06T04:55:00.000Z',
-      ubicacionAproximada: {
-        lat: 6.2088,
-        lng: -75.5679,
-        precisionMetros: 45,
-        direccion: 'Cra. 43A # 10-30, El Poblado, Medellín, Antioquia, Colombia',
-        ciudad: 'Medellín',
-        fuente: 'gps',
-      },
-      agenteUsuario: 'Celular Android',
-    },
-    {
-      id: 'scan_02',
-      braceletId: 'brc_hernando',
-      fechaHora: '2026-12-04T16:12:00.000Z',
-      agenteUsuario: 'iPhone / iOS',
-    },
-  ];
-
-  const notifications: FamilyNotification[] = [
-    {
-      id: 'notif_01',
-      userId: 'usr_fam_restrepo',
-      braceletId: 'brc_sofia',
-      profileName: 'Sofía Restrepo Gómez',
-      fechaHora: '2026-12-06T04:55:00.000Z',
-      modoPerdido: true,
-      ubicacionAproximada: {
-        lat: 6.2088,
-        lng: -75.5679,
-        precisionMetros: 45,
-        direccion: 'Cra. 43A # 10-30, El Poblado, Medellín, Antioquia, Colombia',
-        ciudad: 'Medellín',
-        fuente: 'gps',
-      },
-      leida: false,
-      mensajeResumen:
-        'Alerta Modo Perdido: se escaneó la pulsera de Sofía Restrepo Gómez en Cra. 43A # 10-30, El Poblado, Medellín, Antioquia, Colombia.',
-      canalesEnviados: ['Panel familiar en vivo', 'Aviso en dispositivo'],
-    },
-    {
-      id: 'notif_02',
-      userId: 'usr_fam_restrepo',
-      braceletId: 'brc_hernando',
-      profileName: 'Hernando Restrepo Valencia',
-      fechaHora: '2026-12-04T16:12:00.000Z',
-      modoPerdido: false,
-      leida: true,
-      mensajeResumen:
-        'Se escaneó la pulsera de Hernando Restrepo Valencia (sin ubicación compartida).',
-    },
-  ];
-
-  const auditLogs: AuditLog[] = [
-    {
-      id: 'aud_01',
-      actorId: 'usr_maestro_admin',
-      accion: 'CREAR_LOTE',
-      entidad: 'batches/batch_02',
-      detalle: 'Generó códigos QR iniciales para Lote Bogotá Octubre 2026',
-      fecha: '2026-10-01T10:00:00.000Z',
-    },
-  ];
-
   return {
     users,
-    bracelets,
-    profiles,
-    familyMembers,
+    bracelets: [],
+    profiles: [],
+    familyMembers: [],
     invitations: [],
-    scanLogs,
-    notifications,
-    batches,
-    auditLogs,
+    scanLogs: [],
+    notifications: [],
+    batches: [],
+    auditLogs: [],
     pushSubscriptions: [],
     maestroPasswordHash: null,
-    seedMigratedMilo: true,
+    productionCleaned: true,
   };
 }
+
+const DEMO_USER_IDS = new Set(['usr_fam_restrepo', 'usr_fam_morales']);
+const DEMO_BATCH_IDS = new Set(['batch_01', 'batch_02']);
+const DEMO_BRACELET_IDS = new Set([
+  'brc_hernando',
+  'brc_sofia',
+  'brc_mateo',
+  'brc_milo',
+  'brc_sin_activar',
+]);
+const DEMO_PROFILE_IDS = new Set(['prof_hernando', 'prof_sofia', 'prof_mateo', 'prof_milo']);
+const DEMO_MEMBER_IDS = new Set(['fm_1', 'fm_2', 'fm_3', 'fm_4']);
+const DEMO_SCAN_IDS = new Set(['scan_01', 'scan_02']);
+const DEMO_NOTIF_IDS = new Set(['notif_01', 'notif_02']);
+const DEMO_AUDIT_IDS = new Set(['aud_01']);
 
 let dbCache: ServerDatabase = loadDbFromDisk();
 
@@ -536,23 +109,25 @@ function loadDbFromDisk(): ServerDatabase {
       ...parsed,
       pushSubscriptions: Array.isArray(parsed.pushSubscriptions) ? parsed.pushSubscriptions : [],
     };
-    if (!parsed.seedMigratedMilo) {
-      const hasMiloBracelet = merged.bracelets.some((b) => b.id === 'brc_milo');
-      const hasMiloProfile = merged.profiles.some((p) => p.id === 'prof_milo');
-      const hasMoralesOwner = merged.users.some((u) => u.id === 'usr_fam_morales');
-      if (!hasMiloBracelet) {
-        const seedBracelet = seed.bracelets.find((b) => b.id === 'brc_milo');
-        if (seedBracelet) merged.bracelets = [...merged.bracelets, seedBracelet];
-      }
-      if (!hasMiloProfile) {
-        const seedProfile = seed.profiles.find((p) => p.id === 'prof_milo');
-        if (seedProfile) merged.profiles = [...merged.profiles, seedProfile];
-      }
-      if (hasMoralesOwner && !merged.familyMembers.some((m) => m.id === 'fm_4')) {
-        const seedMember = seed.familyMembers.find((m) => m.id === 'fm_4');
-        if (seedMember) merged.familyMembers = [...merged.familyMembers, seedMember];
-      }
-      merged.seedMigratedMilo = true;
+    if (!parsed.productionCleaned) {
+      merged.users = merged.users.filter((u) => !DEMO_USER_IDS.has(u.id));
+      merged.batches = merged.batches.filter((b) => !DEMO_BATCH_IDS.has(b.id));
+      merged.bracelets = merged.bracelets.filter((b) => !DEMO_BRACELET_IDS.has(b.id));
+      merged.profiles = merged.profiles.filter((p) => !DEMO_PROFILE_IDS.has(p.id));
+      merged.familyMembers = merged.familyMembers.filter(
+        (m) => !DEMO_MEMBER_IDS.has(m.id) && !DEMO_USER_IDS.has(m.userId) && !DEMO_PROFILE_IDS.has(m.profileId)
+      );
+      merged.scanLogs = merged.scanLogs.filter(
+        (s) => !DEMO_SCAN_IDS.has(s.id) && !DEMO_BRACELET_IDS.has(s.braceletId)
+      );
+      merged.notifications = merged.notifications.filter(
+        (n) => !DEMO_NOTIF_IDS.has(n.id) && !DEMO_USER_IDS.has(n.userId) && !DEMO_BRACELET_IDS.has(n.braceletId)
+      );
+      merged.auditLogs = merged.auditLogs.filter((a) => !DEMO_AUDIT_IDS.has(a.id));
+      merged.pushSubscriptions = merged.pushSubscriptions.filter(
+        (s) => !DEMO_USER_IDS.has(s.userId)
+      );
+      merged.productionCleaned = true;
       fs.writeFileSync(filePath, JSON.stringify(merged, null, 2), 'utf8');
     }
     return merged;
@@ -572,15 +147,6 @@ export function saveDb(next: ServerDatabase): ServerDatabase {
   dbCache = next;
   fs.writeFileSync(filePath, JSON.stringify(next, null, 2), 'utf8');
   return dbCache;
-}
-
-export function resetServerDatabase(): ServerDatabase {
-  const previousHash = dbCache.maestroPasswordHash;
-  const previousVapid = dbCache.vapidKeys;
-  const seeded = createSeedDatabase();
-  seeded.maestroPasswordHash = previousHash;
-  seeded.vapidKeys = previousVapid;
-  return saveDb(seeded);
 }
 
 export function sanitizeUserForResponse(user: User): Omit<User, 'passwordHash'> {
