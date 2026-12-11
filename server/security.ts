@@ -1,10 +1,26 @@
 import crypto from 'node:crypto';
 import type { UserRole } from '../src/types/domain.ts';
 
-const RUNTIME_SESSION_SECRET =
-  process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
-    ? process.env.SESSION_SECRET
-    : crypto.randomBytes(32).toString('hex');
+const FALLBACK_BOOT_SECRET = crypto.randomBytes(32).toString('hex');
+let externalSecretProvider: (() => string) | null = null;
+
+export function registerSessionSecretProvider(provider: () => string): void {
+  externalSecretProvider = provider;
+}
+
+function getSigningSecret(): string {
+  const envSecret = (process.env.SESSION_SECRET || '').trim();
+  if (envSecret.length >= 16) {
+    return envSecret;
+  }
+  if (externalSecretProvider) {
+    const provided = externalSecretProvider();
+    if (provided && provided.length >= 16) {
+      return provided;
+    }
+  }
+  return FALLBACK_BOOT_SECRET;
+}
 
 const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';
 
@@ -45,7 +61,7 @@ export function signSessionToken(uid: string, rol: UserRole, ttlMs = 8 * 60 * 60
   };
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto
-    .createHmac('sha256', RUNTIME_SESSION_SECRET)
+    .createHmac('sha256', getSigningSecret())
     .update(payloadB64)
     .digest('base64url');
   return `${payloadB64}.${sig}`;
@@ -58,7 +74,7 @@ export function verifySessionToken(token: string): TokenPayload | null {
   if (!payloadB64 || !sigB64) return null;
 
   const expectedSig = crypto
-    .createHmac('sha256', RUNTIME_SESSION_SECRET)
+    .createHmac('sha256', getSigningSecret())
     .update(payloadB64)
     .digest('base64url');
 
